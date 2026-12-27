@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Practice from '../../components/Practice';
+import LessonTools from "../../components/LessonTools";
+import { exams } from '../../content/exercises/exam';
+import Book from '../../layouts/Book.astro';
+import { readBook } from '../../content/book';
+
+export async function getStaticPaths() {
+  const book = await readBook();
+  return book.map((lesson, index) => ({ params: { id: lesson.id }, props: {
+    lesson, index, section: book.filter(l => l.moduleId === lesson.moduleId),
+    connections: [
+      {label:'Основа урока', concepts:lesson.requires},
+      {label:'Применяем снова', concepts:lesson.reviews},
+    ].map(({label,concepts}) => ({label,items: book.filter(l=>concepts.includes(l.concept))
+      .map(({id,term,english,definition})=>({id,term,english,definition}))})),
+    previous: book[index - 1], next: book[index + 1]
+  } }));
+}
+const { lesson, index, section, connections, previous, next } = Astro.props;
+const { Content, headings } = await render(lesson.entry);
+---
+<Book title={lesson.title}>
+  <div class="reading">
+    <nav class="rail" aria-label="Модуль">
+      <a href="/#lessons">← Все модули</a>
+      <h2>{lesson.moduleTitle}</h2>
+      {section.map(item => <a href={`/lessons/${item.id}/`} aria-current={lesson.id === item.id ? 'page' : undefined}>{item.title}</a>)}
+    </nav>
+    <article>
+      <p class="label">Урок {String(index + 1).padStart(2, '0')} · {lesson.minutes} мин</p>
+      <h1>{lesson.title}</h1>
+      <p class="goal">Цель урока — {lesson.outcome[0].toLowerCase() + lesson.outcome.slice(1)}.</p>
+      <LessonTools id={lesson.id} client:load />
+      <details class="mobile-toc">
+        <summary>В этом уроке</summary>
+        {headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
+        <a href="#practice">Проверьте себя</a>
+        <a href="#sources">Источники</a>
+      </details>
+      <noscript><p>JavaScript отключён. Модели показаны в начальном состоянии. Примеры и разборы доступны ниже.</p></noscript>
+      <Content />
+      <a href={`/glossary/#${lesson.concept}`}>{lesson.term} в словаре →</a>
+      <h2 id="practice">Проверьте себя</h2>
+      <noscript>Для проверки ответа и сохранения прогресса включите JavaScript.</noscript>
+      <Practice client:visible id={lesson.id} tasks={lesson.tasks} version={lesson.version} />
+      <nav class="connections" aria-label="Повторить материал">
+        <a href="#main">К началу урока ↑</a>
+        {connections.map(({label,items})=>items.length>0 && <details>
+          <summary>{label} · {items.length}</summary>
+          <dl>{items.map(item=><>
+            <dt><a href={`/lessons/${item.id}/`}>{item.term}</a> <small lang="en">{item.english}</small></dt>
+            <dd>{item.definition}</dd>
+          </>)}</dl>
+        </details>)}
+      </nav>
+      <h2 id="sources">Источники</h2>
+      {lesson.sources.map(source => <p><a href={source.url}>{source.title}</a></p>)}
+      {next?.moduleId !== lesson.moduleId && exams.some(exam=>exam.id===lesson.moduleId) && <a class="primary" href={`/exams/${lesson.moduleId}/`}>Экзамен по модулю →</a>}
+      <nav class="row next" aria-label="Между уроками">
+        {previous && <a href={`/lessons/${previous.id}/`}>← {previous.title}</a>}
+        {next ? <a href={`/lessons/${next.id}/`}>{next.title} →</a> : <a href="/#lessons">К программе ↑</a>}
+      </nav>
+    </article>
+    <nav class="rail toc" aria-label="Разделы урока">
+      <h2>В этом уроке</h2>
+      {headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
+      <a href="#practice">Проверьте себя</a>
+      <a href="#sources">Источники</a>
+    </nav>
+  </div>
+</Book>

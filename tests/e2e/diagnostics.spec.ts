@@ -1,0 +1,174 @@
+import {test,expect,type Page} from '@playwright/test';
+
+async function openLab(page:Page,slug:string){
+  await page.setViewportSize({width:320,height:900});
+  await page.goto('/lessons/m21/'+slug+'/');
+  const lab=page.locator('.diagnostic');
+  const table=page.locator('article table').first();
+  if(await table.count()) await table.screenshot({path:test.info().outputPath(slug+'-table.png')});
+  await lab.scrollIntoViewIfNeeded();
+  await expect(lab).not.toHaveAttribute('disabled');
+  return lab;
+}
+test('сокращение сценария сохраняет проверку и отличает потерю наблюдения',async ({page},info)=>{
+  const lab=await openLab(page,'reproduce');
+  const state=lab.locator('output');
+  const actions=lab.locator('.action-list input');
+  await expect(lab.locator('.slots b')).toHaveText(['9','4']);
+  for(const i of [1,4,0]) await actions.nth(i).uncheck();
+  await expect(state).toContainText('Любое одиночное удаление');
+  await expect(lab.locator('.slots b')).toHaveText(['3','0']);
+  await lab.screenshot({path:info.outputPath('small-failure.png'),animations:'disabled'});
+  await actions.last().uncheck();
+  await expect(state).toContainText('Нет проверки № 6');
+  await actions.last().check();
+  await lab.getByRole('checkbox',{name:/обнулять/}).check();
+  await expect(state).toContainText('Сбой не повторился');
+  await lab.getByText('Сбросить').click();
+  await expect(lab.locator('.action-list input:checked')).toHaveCount(6);
+  await expect(state).toContainText('Можно убрать');
+});
+test('точка останова срабатывает до очистки, шаг и повтор показывают причину',async ({page},info)=>{
+  const lab=await openLab(page,'debugger');
+  const pos=lab.getByRole('slider');
+  const sums=lab.locator('.slots b');
+  await lab.getByText('До точки останова').click();
+  await expect(pos).toHaveValue('3');
+  await expect(sums).toHaveText(['5','5']);
+  await expect(lab.locator('[aria-current]')).toHaveAttribute('aria-pressed','true');
+  await lab.getByText('Шаг →').click();
+  await expect(sums).toHaveText(['5','0']);
+  await lab.screenshot({path:info.outputPath('after-clear.png'),animations:'disabled'});
+  await lab.getByText('До конца').click();
+  await expect(lab.locator('output')).toContainText('по ошибке');
+  await lab.getByRole('checkbox').check();
+  await lab.getByRole('button',{name:/перед командой 2/}).click();
+  await lab.getByText('Пуск').click();
+  await expect(pos).toHaveValue('1');
+  await expect(lab.getByText('Пуск')).toBeVisible();
+  await lab.getByText('До конца').click();
+  await expect(lab.locator('output')).toContainText('Обе проверки прошли');
+  await pos.fill('4');
+  await expect(sums).toHaveText(['0','0']);
+});
+test('символы от другой сборки отклоняются, утраченный кадр не достраивается',async ({page},info)=>{
+  const lab=await openLab(page,'core');
+  const rows=lab.locator('.dump-stack b');
+  await expect(rows).toHaveCount(3);
+  await lab.getByRole('button',{name:'Сборка B'}).click();
+  await expect(lab.locator('output')).toContainText('отклонён');
+  await expect(rows.first()).toContainText('неизвестно');
+  await lab.getByRole('button',{name:'Сборка A'}).click();
+  await expect(rows).toHaveText(['#0 · check','#1 · apply','#2 · run']);
+  await expect(lab.locator('.dump-stack span').nth(1)).toHaveText('Возврат · 124 → вызов · 120');
+  await lab.getByRole('checkbox').check();
+  await expect(rows).toHaveCount(2);
+  await expect(lab.locator('output')).toContainText('оборвана');
+  await lab.screenshot({path:info.outputPath('partial-dump.png'),animations:'disabled'});
+  await lab.getByText('Сбросить').click();
+  await expect(rows.last()).toHaveText('#2 · Имя неизвестно');
+});
+test('санитайзер молчит при двойной выдаче, но видит свой класс нарушений',async ({page},info)=>{
+  const lab=await openLab(page,'sanitizers');
+  const end=async (tool:string,report:boolean)=>{
+    await lab.getByRole('slider').press('End');
+    await expect(lab.locator('.io-record')).toHaveText(tool+' · '+(report?'есть отчёт':'нет отчёта'));
+  };
+  await end('ASan',true);
+  await expect(lab.locator('output')).toContainText('уже освобождён');
+  await lab.getByText('Общая ячейка',{exact:true}).click();
+  await end('ASan',false);
+  await lab.getByRole('button',{name:'TSan'}).click();
+  await end('TSan',true);
+  await expect(lab.locator('output')).toContainText('не упорядочены');
+  await lab.getByText('Одно место',{exact:true}).click();
+  await end('TSan',false);
+  await expect(lab.locator('output')).toContainText('второе разрешение');
+  await lab.screenshot({path:info.outputPath('diagnose-tickets.png'),animations:'disabled'});
+  await lab.getByRole('checkbox').check();
+  await end('TSan',false);
+  await expect(lab.locator('output')).toContainText('Не получил');
+  await lab.getByText('Сбросить').click();
+  await lab.getByRole('button',{name:'Счётчик'}).click();
+  await lab.getByRole('button',{name:'UBSan'}).click();
+  await end('UBSan',true);
+  await expect(lab.locator('output')).toContainText('2147483648');
+});
+test('журнал связан с интервалами, а метрики считаются на всей группе',async ({page},info)=>{
+  const lab=await openLab(page,'telemetry');
+  const current=lab.locator('.log-strip [aria-current]');
+  const state=lab.locator('output');
+  await expect(current).toContainText(['0 · A','10 · A']);
+  await expect(state).toContainText('Перекрытие · 2 мс');
+  await lab.getByRole('button',{name:'Запрос B'}).click();
+  await expect(state).toContainText('Перекрытие · 0 мс');
+  await lab.getByRole('button',{name:'Запрос C'}).click();
+  await expect(current).toContainText(['4 · C','12 · C Отказ']);
+  await expect(state).toContainText('Перекрытие · 3 мс');
+  const bars=lab.locator('.resource-band span');
+  await expect(bars).toHaveCount(3);
+  await lab.screenshot({path:info.outputPath('signal-c.png'),animations:'disabled'});
+  await lab.getByRole('checkbox').check();
+  await expect(state).toContainText('Нет данных');
+  await expect(bars).toHaveCount(2);
+  await expect(lab.locator('.slots b')).toHaveText(['3','1','8']);
+  await lab.getByText('Сбросить').click();
+  await expect(bars).toHaveCount(3);
+  await expect(state).toContainText('Запрос A · 10 мс');
+});
+test('возврат другого потока и потеря привязки запроса не меняют счётчик ядра',async ({page},info)=>{
+  const lab=await openLab(page,'tracing');
+  const pos=lab.getByRole('slider',{name:'Шаг истории'});
+  const slots=lab.locator('.slots b');
+  await pos.fill('2');
+  await expect(lab.locator('.call-grid [aria-current]')).toContainText('8 / 4');
+  await expect(slots).toHaveText(['1','0']);
+  await pos.press('End');
+  await expect(lab.locator('.call-grid b')).toHaveText(['EAGAIN','1 Б','2 Б','1 Б','0 Б']);
+  await expect(slots).toHaveText(['4','3']);
+  await lab.getByRole('checkbox',{name:/Сопоставить/}).uncheck();
+  await expect(slots).toHaveText(['4','3']);
+  await expect(lab.locator('output')).toContainText('неизвестно');
+  await lab.screenshot({path:info.outputPath('no-link.png'),animations:'disabled'});
+  await lab.getByText('Сбросить').click();
+  await lab.getByRole('slider').first().fill('1');
+  await pos.press('End');
+  await expect(slots).toHaveText(['5','3']);
+  await lab.getByRole('checkbox').first().check();
+  await pos.press('End');
+  await expect(slots).toHaveText(['2','0']);
+  await expect(lab.locator('output')).toContainText('Достигнут конец');
+});
+test('ширина стеков на каждом уровне и слепое пятно редкой выборки CPU',async ({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const lab=await openLab(page,'profile');
+  const state=lab.locator('output');
+  const bars=lab.locator('.flame span');
+  async function checkBars(total:number,expected:number[][]){
+    const base=await lab.locator('.flame').boundingBox();
+    if(!base) throw new Error('График отсутствует');
+    for(const [i,[start,width]] of expected.entries()){
+      const box=await bars.nth(i).boundingBox();
+      if(width===0){expect(box).toBeNull();continue;}
+      if(!box) throw new Error('Пропущен кадр '+i);
+      expect(Math.abs(box.x-base.x-start*base.width/total)).toBeLessThan(1);
+      expect(Math.abs(box.width-width*base.width/total)).toBeLessThan(1);
+    }
+  }
+  await expect(state).toContainText('MD · с потомками 8 из 16. Только сам кадр · 4');
+  await checkBars(16,[[0,16],[0,8],[0,4],[8,6],[8,2]]);
+  await lab.screenshot({path:info.outputPath('all-stacks.png'),animations:'disabled'});
+  await lab.getByRole('button',{name:'2',exact:true}).click();
+  await expect(state).toContainText('с потомками 8 из 8');
+  await lab.getByRole('slider').press('End');
+  await expect(state).toContainText('не попал в выборку');
+  await checkBars(8,[[0,8],[0,0],[0,0],[0,6],[0,2]]);
+  await lab.getByRole('button',{name:'MWV'}).click();
+  await expect(state).toContainText('Только сам кадр · 2');
+  await lab.screenshot({path:info.outputPath('odd-stacks.png'),animations:'disabled'});
+  await lab.getByText('Сбросить').click();
+  await lab.getByRole('checkbox').check();
+  await expect(state).toContainText('MD · с потомками 6 из 14. Только сам кадр · 2');
+  await expect(lab).toContainText('= 22 такта');
+  await checkBars(14,[[0,14],[0,6],[0,4],[6,6],[6,2]]);
+});

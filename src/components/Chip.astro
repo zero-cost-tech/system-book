@@ -1,0 +1,59 @@
+---
+const pins = Array.from({length: 17}, (_, i) => (i - 8) * 13);
+---
+<svg class="chip" viewBox="0 0 620 440" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="top" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#519bff"/><stop offset=".52" stop-color="#295bf4"/><stop offset="1" stop-color="#1333ae"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#0e2598"/><stop offset=".52" stop-color="#2639b8"/><stop offset="1" stop-color="#111d75"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".23"/></pattern>
+    <radialGradient id="fade"><stop offset=".4" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="field"><rect width="620" height="440" fill="url(#fade)"/></mask>
+    <g id="traces" stroke="currentColor" stroke-width="1.6">
+      {pins.map((x, i) => {
+        const elbow = 164 + Math.abs(8-i)*6;
+        const endX = x * 1.53;
+        const endY = 247 + ((i*17)%5)*18;
+        return <g opacity={i%4 === 1 ? '.95' : '.46'}>
+          <path d={`M${x} 117 V${elbow} l${endX-x} ${Math.abs(endX-x)} V${endY}`} />
+          <circle cx={endX} cy={endY} r={i%3 ? 3 : 5} fill="var(--paper)" stroke-width="2.5" />
+          <rect x={x-3.5} y="125" width="7" height="20" rx="2" fill="#6990ff" stroke="none"/>
+        </g>
+      })}
+    </g>
+  </defs>
+  <g mask="url(#field)">
+    <rect width="620" height="440" fill="url(#dots)" />
+    <g transform="matrix(.86 .47 -.86 .47 310 266)">
+      {[0,90,180,270].map(angle => <use href="#traces" transform={`rotate(${angle})`} />)}
+    </g>
+  </g>
+  <path d="m75 238 235 129 235-129v24L310 391 75 262Z" fill="url(#edge)" />
+  <path d="m75 238 235-129 235 129-235 129Z" fill="#4971f8" stroke="#799aff" stroke-width="2"/>
+  {pins.map(x => <g stroke="#b3d4ff" stroke-width="5">
+    <path d={`M${193+x} ${306+x*.549}v13l-12 7`} />
+    <path d={`M${427-x} ${306+x*.549}v13l12 7`} />
+  </g>)}
+  <path d="m108 222 202 111 202-111v13L310 346 108 235Z" fill="#192c9c"/>
+  <path d="m108 222 202-111 202 111-202 111Z" fill="#92bbff" stroke="#d3eaff" stroke-width="2"/>
+  <path d="m148 186 162 89 162-89v32L310 307 148 218Z" fill="url(#edge)"/>
+  <path d="m148 186 162-89 162 89-162 89Z" fill="#304aca" stroke="#85a6ff" stroke-width="2"/>
+  <g stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5">
+    <path d="M148 110v76M472 110v76M310 199v76"/>
+  </g>
+  <path d="m148 105 162 89 162-89v15L310 209 148 120Z" fill="url(#edge)"/>
+  <g transform="matrix(.9 .494 -.9 .494 310 105)">
+    <rect x="-90" y="-90" width="180" height="180" rx="4" fill="url(#top)" stroke="#97caff" stroke-width="2"/>
+    <rect x="-79" y="-79" width="158" height="158" rx="3" stroke="#a9ceff"/>
+    {[0,90,180,270].map(angle =>
+      <g transform={`rotate(${angle})`} stroke="#a3d8ff" stroke-width="1">
+        <rect x="4" y="4" width="44" height="68" rx="2" fill="#09268d" opacity=".5" />
+        <rect x="53" y="4" width="19" height="68" fill="#6ba6ff" opacity=".6" />
+        {Array.from({length:8},(_,i) => <path d={`M9 ${10+i*8}h30m18 0h11`} />)}
+      </g>
+    )}
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+---
+import { exams } from '../content/exercises/exam';
+import Book from '../layouts/Book.astro';
+import Progress from '../components/Progress';
+import { readBook } from '../content/book';
+const book = await readBook();
+---
+<Book title="Мой прогресс">
+  <div class="column">
+    <h1>Мой прогресс</h1>
+    <p>Ответы, заметки и закладки хранятся в этом браузере для этого адреса. Перед очисткой сайта или выходом из приватного режима скачайте копию в разделе «Перенос данных».</p>
+    <noscript>Чтобы прочитать данные браузера, включите JavaScript.</noscript>
+    <Progress client:load exams={exams.map(({id})=>({id,title:book.find(l=>l.moduleId===id)!.moduleTitle}))} lessons={book.map(({id,title,moduleTitle,version,tasks}) => ({id,title,moduleTitle, version, tasks:tasks.map(t => ({id:t.id,version:t.version}))}))} />
+  </div>
+</Book>

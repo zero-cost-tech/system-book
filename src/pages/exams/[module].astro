@@ -1,0 +1,32 @@
+---
+import Book from '../../layouts/Book.astro';
+import Exam from '../../components/Exam';
+import { readBook } from '../../content/book';
+import { exams, assembleExam } from '../../content/exercises/exam';
+import { validateContent } from '../../learning/validate';
+import { tasks } from '../../content/exercises/tasks';
+
+export async function getStaticPaths() {
+  const book = await readBook();
+  validateContent(book.map(lesson=>lesson.id),[...tasks,...exams.flatMap(plan=>plan.integration)]);
+  return exams.map(plan => ({
+    params:{module:plan.id},
+    props:assembleExam(plan,book),
+  }));
+}
+const { id, title, lab, items, prior, extra } = Astro.props;
+---
+<Book title={`Экзамен · ${title}`}>
+  <article class="column">
+    <p class="label">Модуль {id.slice(1)} · Экзамен</p>
+    <h1>{title}</h1>
+    <p>Вопросов по модулю — {items.length-prior-extra}.
+      {prior>0 && ` На повторение — ${prior}.`} На связь между темами — {extra}.
+      Решайте без подсказок. Ответы и разбор появятся после отправки всей работы.</p>
+    <p>Сохраняется только завершённая попытка. До отправки не закрывайте страницу.
+      Повторный экзамен не заменяет интервальное повторение.</p>
+    <a href={`/lessons/${lab}/#лабораторная-работа`}>К лабораторной работе</a>
+    <noscript>Для проверки экзамена включите JavaScript.</noscript>
+    <Exam client:load id={`${id}/exam`} items={items} />
+  </article>
+</Book>

@@ -1,0 +1,30 @@
+---
+import { exams } from '../content/exercises/exam';
+import Book from '../layouts/Book.astro';
+import Chip from '../components/Chip.astro';
+import { readBook } from '../content/book';
+const book = await readBook();
+const groups = Map.groupBy(book, lesson => lesson.moduleId);
+---
+<Book title="Учебник">
+  <section class="hero">
+    <div>
+      <p class="label">Интерактивный учебник</p>
+      <h1>От бита<br/><em>до системы</em></h1>
+      <p>Разберите компьютер по шагам. Меняйте данные в симуляциях, предсказывайте результат и проверяйте свои решения.</p>
+      <a class="primary" href={`/lessons/${book[0].id}/`}>Начать с первого урока <span aria-hidden="true">→</span></a>
+    </div>
+    <Chip />
+  </section>
+  <section id="lessons">
+    <h2>Программа учебника</h2>
+    <p>В учебнике {book.length} уроков. Идите по порядку или откройте нужную тему для повторения.</p>
+    {Array.from(groups, ([id, lessons], i) => <details class="module" open={i===0}>
+      <summary><span class="label">{id.slice(1)}</span>{lessons[0].moduleTitle}</summary>
+      {lessons.map(lesson => <a class="lesson-link" href={`/lessons/${lesson.id}/`}>
+        <strong>{lesson.title}</strong><span>{lesson.summary}</span><small>{lesson.minutes} мин</small>
+      </a>)}
+    {exams.some(exam=>exam.id===id) && <a class="exam-link" href={`/exams/${id}/`}>Экзамен по модулю →</a>}
+    </details>)}
+  </section>
+</Book>

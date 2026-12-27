@@ -1,0 +1,133 @@
+import {test,expect,type Page} from '@playwright/test';
+
+async function openLab(page:Page,slug:string){
+  await page.setViewportSize({width:320,height:900});
+  await page.goto('/lessons/m23/'+slug+'/');
+  const lab=page.locator('.reliability');
+  await lab.scrollIntoViewIfNeeded();
+  await expect(lab).not.toHaveAttribute('disabled');
+  const position=lab.getByRole('slider',{name:'Шаг истории'});
+  await expect(position).toBeEnabled();
+  return {lab,position};
+}
+
+test('префикс файла переживает потерю причины на границе импорта',async ({page},info)=>{
+  const {lab,position}=await openLab(page,'errors');
+  const controls=lab.locator('.playback button');
+  const layout=()=>controls.evaluateAll(buttons=>buttons.map(b=>[b.getBoundingClientRect().left,b.getBoundingClientRect().top-buttons[0].getBoundingClientRect().top]));
+  const start=await layout();
+  expect(start.map(pair=>pair[1])).toEqual([0,0,0]);
+  await position.press('End');
+  await expect(lab.locator('[data-read]')).toHaveCount(2);
+  expect(await layout()).toEqual(start);
+  await expect(lab.locator('.io-record')).toContainText('2 Б ENOSPC');
+  await lab.getByRole('checkbox').uncheck();
+  await expect(lab.locator('.io-record')).toContainText('нет деталей');
+  await lab.screenshot({path:info.outputPath('lost-details.png'),animations:'disabled'});
+  await position.press('ArrowLeft');
+  await expect(lab.locator('.io-record')).toContainText('2 Б ENOSPC');
+  await lab.getByText('Сигнал',{exact:true}).click();
+  await position.fill('2');
+  await expect(lab.locator('.io-record')).toContainText('EINTR');
+  await position.press('End');
+  await expect(lab.locator('[data-read]')).toHaveCount(6);
+  await lab.getByText('Сбросить').click();
+  await expect(lab.locator('[data-read]')).toHaveCount(0);
+});
+
+test('обязательства возвращаются в обратном порядке, ошибка закрытия остаётся второй',async ({page},info)=>{
+  const {lab,position}=await openLab(page,'cleanup');
+  await position.fill('4');
+  await expect(lab.locator('[aria-current]')).toContainText('Мьютекс');
+  await position.press('ArrowRight');
+  await expect(lab.locator('[aria-current]')).toContainText('Буфер');
+  await position.press('End');
+  await expect(lab.locator('.io-record')).toHaveText(['Основная · Запись','Дополнительно · Закрытие']);
+  await lab.screenshot({path:info.outputPath('two-errors.png'),animations:'disabled'});
+  const stop=lab.getByRole('combobox').first();
+  await stop.selectOption('0');
+  await position.press('End');
+  await expect(lab.locator('.io-record')).toHaveText(['Основная · Открытие','Дополнительно · —']);
+  await stop.selectOption('4');
+  await position.press('End');
+  await expect(lab.locator('.io-record')).toHaveText(['Основная · Закрытие','Дополнительно · —']);
+});
+
+test('поздняя бронь меняет сервер после истечения срока у клиента',async ({page},info)=>{
+  const {lab,position}=await openLab(page,'partial');
+  const client=lab.locator('.io-record').first(),server=lab.locator('.io-record').last();
+  await position.press('End');
+  await expect(client).toContainText('Исход неизвестен');
+  await expect(server).toContainText('9 из 10');
+  await lab.getByText('Запрос',{exact:true}).click();
+  await position.press('End');
+  await expect(client).toContainText('Исход неизвестен');
+  await expect(server).toContainText('10 из 10');
+  await lab.getByText('Нет потерь',{exact:true}).click();
+  const limit=lab.getByRole('slider').first();
+  await limit.fill('24');
+  await position.fill('2');
+  await expect(client).toContainText('Исход неизвестен');
+  await expect(server).toContainText('10 из 10');
+  await position.press('End');
+  await expect(server).toContainText('9 из 10');
+  await lab.screenshot({path:info.outputPath('late-effect.png'),animations:'disabled'});
+  await limit.fill('34');
+  await position.press('End');
+  await expect(client).toContainText('Успех');
+});
+test('общий срок допускает повтор на границе и запрещает его при лишней миллисекунде',async ({page},info)=>{
+  const {lab,position}=await openLab(page,'retry');
+  const input=lab.getByRole('combobox').first();
+  const values=lab.locator('.slots b');
+  await position.press('End');
+  await expect(values).toHaveText(['84 мс','K','1']);
+  await expect(lab).toContainText('Прежний результат');
+  await input.selectOption('different');
+  await position.press('End');
+  await expect(values).toHaveText(['84 мс','L','2']);
+  await lab.screenshot({path:info.outputPath('new-key.png'),animations:'disabled'});
+  await input.selectOption('conflict');
+  await position.press('End');
+  await expect(lab).toContainText('Конфликт');
+  await expect(values).toHaveText(['84 мс','K','1']);
+  await lab.getByRole('slider').nth(1).fill('11');
+  await position.press('End');
+  await expect(values).toHaveText(['40 мс','K','1']);
+  await expect(lab).toContainText('Повтора нет');
+});
+test('целая сумма не гарантирует устойчивость ответа при замене файла',async ({page},info)=>{
+  const {lab,position}=await openLab(page,'integrity');
+  await position.fill('1');
+  await expect(lab.locator('.slots b')).toHaveText(['9','0','9']);
+  await expect(lab).toContainText('Нарушена сумма');
+  await lab.getByText('Ранний ответ',{exact:true}).click();
+  await position.fill('4');
+  await expect(lab).toContainText('Обещание под угрозой');
+  await expect(lab).toContainText('После сбоя · A или B');
+  await lab.screenshot({path:info.outputPath('early-ack.png'),animations:'disabled'});
+  await lab.getByText('Замена файла',{exact:true}).click();
+  await position.press('End');
+  await expect(lab.locator('.io-record')).toHaveText(['После сбоя · B','Ответ · отправлен']);
+  await lab.getByText('Ошибка каталога',{exact:true}).click();
+  await position.press('End');
+  await expect(lab.locator('.io-record')).toHaveText(['После сбоя · A или B','Ответ · не отправлен']);
+});
+test('прерывание после одного действия удваивает бронь или теряет места',async ({page},info)=>{
+  const {lab,position}=await openLab(page,'injection');
+  const states=lab.locator('.cut-list b');
+  await lab.getByRole('button',{name:/Только бронь/}).press('Enter');
+  await expect(lab.locator('.slots b')).toHaveText(['2','Нет','4']);
+  await expect(states).toHaveText(['Верно','Дубль','…','…']);
+  await lab.getByText('Сначала ключ',{exact:true}).click();
+  await position.fill('1');
+  await expect(lab.locator('.slots b')).toHaveText(['0','Есть','0']);
+  await lab.screenshot({path:info.outputPath('empty-booking.png'),animations:'disabled'});
+  await lab.getByRole('slider').first().press('End');
+  await lab.getByText('Вместе',{exact:true}).click();
+  await position.press('End');
+  await expect(states).toHaveText(['Верно','Верно','Верно']);
+  await expect(lab.locator('.slots b')).toHaveText(['4','Есть','4']);
+  await lab.getByText('Сбросить').click();
+  await expect(lab.locator('.slots b')).toHaveText(['0','Нет','2']);
+});

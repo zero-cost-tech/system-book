@@ -1,0 +1,43 @@
+---
+import Book from '../layouts/Book.astro';
+import { readBook } from '../content/book';
+const entries = (await readBook()).sort((a,b) => a.term.localeCompare(b.term, 'ru'));
+---
+<Book title="Словарь и поиск">
+  <div class="column">
+    <h1>Словарь и поиск</h1>
+    <label class="interactive">Термин, определение или название урока
+      <input type="search" class="term-search" maxlength="160" placeholder="Например, бит или bit" />
+    </label>
+    <p role="status" class="no-results" hidden>Ничего не найдено. Попробуйте часть слова или английский термин.</p>
+    {entries.map(item => <section id={item.concept} class="definition">
+      <h2>{item.term} <small lang="en">{item.english}</small></h2>
+      <p>{item.definition}</p>
+      <a href={`/lessons/${item.id}/`}>{item.title} →</a>
+    </section>)}
+  </div>
+</Book>
+<script>
+  const search = document.querySelector<HTMLInputElement>('.term-search')!;
+  const empty = document.querySelector<HTMLElement>('.no-results')!;
+  const normalize = (s:string) => s.toLowerCase().replaceAll('ё','е').trim();
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.definition'), el => ({
+    el, text: normalize(el.textContent)
+  }));
+  function filter() {
+    const term = normalize(search.value);
+    for (const {el,text} of items) el.hidden = !text.includes(term);
+    empty.hidden = items.some(item => !item.el.hidden);
+  }
+  search.value = new URLSearchParams(location.search).get('q')?.slice(0,160) ?? '';
+  filter();
+  search.addEventListener('input', () => {
+    filter();
+    const url = new URL(location.href);
+    url.hash = '';
+    if (search.value) url.searchParams.set('q',search.value);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  });
+  window.addEventListener('pageshow', filter);
+</script>

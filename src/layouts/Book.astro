@@ -1,0 +1,55 @@
+---
+import '../styles/book.css';
+interface Props { title: string }
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/mark.svg" />
+    <title>{Astro.props.title} · Системная инженерия</title>
+    <script is:inline>
+      const root = document.documentElement;
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      try {
+        const saved = localStorage.getItem('book-theme');
+        if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
+      } catch {}
+    </script>
+    <noscript><style>
+      .mast .theme, .interactive, .lab .playback, .lab button:not([aria-pressed]) { display:none }
+      .lab button:disabled { opacity:1 }
+    </style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <header class="mast"><div class="wrap row">
+      <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="" />Системная инженерия</a>
+      <nav class="row" aria-label="Основное меню">
+        <a href="/#lessons">Учебник</a>
+        <a href="/glossary/">Словарь и поиск</a>
+        <a href="/progress/">Прогресс</a>
+        <button class="theme" aria-label="Тёмная тема" aria-pressed="false">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z" />
+          </svg>
+        </button>
+      </nav>
+    </div></header>
+    <main class="wrap" id="main" tabindex="-1"><slot /></main>
+    <footer class="wrap row"><a href="/">Системная инженерия</a><a href="#main">Наверх ↑</a></footer>
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+      const page = document.documentElement;
+      const sync = () => theme.setAttribute('aria-pressed', String(page.dataset.theme === 'dark'));
+      sync();
+      theme.addEventListener('click', () => {
+        page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';
+        sync();
+        try { localStorage.setItem('book-theme', page.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>
