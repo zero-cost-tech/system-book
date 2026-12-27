@@ -1,18 +1,23 @@
 # Current checkpoint
-- Updated: 2026-12-27 11:32 (Asia/Irkutsk)
-- Phase / task ID / status: Phase 9 / Q9.2 / blocked. Локальная задача Q9.1 завершена.
-- Goal / acceptance criteria: подтвердить статическую выдачу на Vercel по §11, см. [ROADMAP](ROADMAP.md). Сейчас разрешена только локальная проверка.
+- Updated: 2026-12-27 13:31 (Asia/Irkutsk)
+- Phase / task ID / status: Phase 9 / Q9.2 / blocked. [D9.1](ROADMAP.md) завершена.
+- Goal / acceptance criteria: проверить статическую выдачу на Vercel по §11 только при отдельном разрешении владельца.
 - Completed and verified: F0.1–Q9.1. 27 модулей, 200 уроков, 400 заданий с 2192 вариантами, 32 задачи на перенос со 128 вариантами, 27 экзаменов. Авторская проверка в [CURRICULUM](CURRICULUM.md) и M01–M27. Учебник собран в dist.
-- Changed files: README.md, docs, .gitignore, astro.config.mjs, tsconfig.json, playwright.config.ts, package*.json, src, public, scripts, tests.
-- Tests/checks and actual results: npm ci, npm ls, npm audit (0), npm run check (353 файла и tsc), npm test (319), npm run build (231 HTML), CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e (464) прошли. Firefox и WebKit по 28 сценариев и по 5 после оптимизации. axe-core 230 × 2 и повтор 11 × 2 без найденных нарушений. [Методика и ограничения](QUALITY.md).
+- Changed files: README.md, docs/images/byte-light.png, docs/images/byte-dark.png, docs/ROADMAP.md, docs/PROGRESS.md.
+- Tests/checks and actual results: D9.1 — локальная проверка Markdown и снимков в Chromium прошла в шести сочетаниях ширины и темы. git diff --check без замечаний. Регрессию приложения не повторяли, изменены только документы и снимки. [Результаты Q9.1](QUALITY.md).
 - Incomplete / known issues: §11 открыт. Vercel не проверен. Независимая экспертиза, экранный диктор, физический телефон и полевые метрики не проверялись. Первые замеры дали 87 на главной и одно событие 384 мс, в повторах превышения не воспроизвелись. Лабораторный INP 32–64 мс.
 - Decisions or assumptions (link): [D01–D07](DECISIONS.md). D07 закрепляет зависимости за пределами диапазонов SVGO. При обновлении проверять SVG, аудит и сборку.
 - Blockers and recovery: 2026-12-27 владелец оставил Vercel открытым. Нет разрешения на публикацию и связи с авторизованным проектом. Локальные серверы остановлены.
-- NEXT ACTION: до изменения указания владельца оставить Q9.2 заблокированной. При отдельном разрешении проверить в astro.config.mjs output static и в настройках авторизованного проекта сборку npm run build с каталогом dist. На разрешённом адресе проверить прямой вход /lessons/m01/bits/, /lessons/m27/defense/, /exams/m27/, /progress/, 404, MIME, гидратацию и перенос. Результат и адрес занести в docs/QUALITY.md, повторно сверить §11.
+- NEXT ACTION: Оставить Q9.2 заблокированной до разрешения владельца. После разрешения сверить astro.config.mjs и настройки статической сборки проекта Vercel. На разрешённом адресе проверить /lessons/m01/bits/, /lessons/m27/defense/, /exams/m27/, /progress/, 404, MIME, гидратацию и перенос. Результат записать в docs/QUALITY.md, повторно сверить §11.
 - Following ready task ID: готовых локальных задач в ROADMAP нет. После Q9.2 сверить итог со всеми критериями §11.
-- Git reference or worktree state, if available: master без коммитов. Файлы не отслеживаются. AGENTS.md и graft/ оставлены без изменений. git diff --check и git diff --cached --check чисты, новые файлы проверены отдельно.
+- Git reference or worktree state, if available: main на 34bb5b5. Изменены три файла документации и добавлены два PNG без коммита.
 
 ## Recent history
+- 2026-12-27 13:31 — D9.1 — README для GitHub готов. Локально выполнены `npm run preview -- --ignore-lock --host 127.0.0.1 --port 4332` и временная проверка `node /tmp/system-book-readme-G6JdmJMC/check.mjs` (marked 15.0.12, github-markdown-css 5.8.1, github-slugger, Playwright). В обеих темах при 320/390/900 px нет переполнений. Проверены 96 ссылок, якорей и изображений, три раскрывающихся блока, 27 модулей, пути 200 уроков, команды по package.json и HTTP 200 по пяти адресам. Снимки просмотрены, preview остановлен, GitHub и Vercel не публиковались.
+- 2026-12-27 13:30 — D9.1 — Локальный рендер в Chromium с marked и github-markdown-css. Все 96 ссылок, якорей и изображений найдены, 5 маршрутов вернули HTTP 200, 27 строк сверены с манифестом. На 320 px у трёх таблиц и команды preview есть внутренняя прокрутка.
+- 2026-12-27 13:28 — D9.1 — В Chromium проверены обе темы ByteLab. Исходный байт даёт 251 и −5, переключение старшего бита даёт 123. README структурирован, таблица 27 модулей получена из манифеста. В docs/images добавлены два снимка.
+- 2026-12-27 13:26 — D9.1 — Сверены 27 модулей, команды package.json, маршруты и пример с датчиком из m01/signed. Для иллюстрации выбран реальный интерфейс ByteLab.
+- 2026-12-27 13:25 — D9.1 — Запрошено оформление README для GitHub. Уточнено состояние Git по git status и git log. Вместо прежнего master без коммитов теперь main на 34bb5b5. Q9.2 не возобновлялась.
 - 2026-12-27 11:32 — Q9.1 — Локальная регрессия и проверка метрик завершены. Два запуска scripts/responsiveness.mjs по шесть измерений и повторный npm run check без ошибок. Сверены README и постоянная документация. Q9.2 заблокирована по указанию владельца.
 - 2026-12-27 11:31 — Q9.1 — Замер INP доработан после тайм-аута отчёта при уходе, ввода до активации ползунка и восстановления другого варианта в повторном профиле. Успешный запуск с отдельными профилями показал 32/48/64 мс и 32/64/48 мс при CPU ×4.
 - 2026-12-27 11:29 — Q9.1 — CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e — 464 из 464 за 4,4 мин, включая все уроки и экзамены. По 200 снимков на 320, 1440 и с обратной связью.
