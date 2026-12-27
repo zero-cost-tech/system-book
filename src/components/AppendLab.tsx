@@ -37,7 +37,7 @@ export default function AppendLab() {
     <div class="spikes" aria-hidden="true">
       <For each={events()}>{(entry,i)=>
         <svg viewBox="0 0 10 54">
-          <rect x="1" y={i()<step()?48-entry.copied*3:48} width="8" height={i()<step()?entry.copied*3:0} fill="var(--blue)"/>
+          <rect x="1" y={i()<step()?48-entry.copied*3:48} width="8" height={i()<step()?entry.copied*3:0} fill="var(--accent)"/>
           <rect x="1" y="48" width="8" height={i()<step()?3:0} fill="var(--warm)"/>
           <path d="M0 53H10" stroke="var(--line)"/>
         </svg>

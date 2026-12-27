@@ -21,12 +21,12 @@ export default function CoverageLab(){
       <button onClick={()=>setSize(2048)}>Ровно 2 МиБ</button>
       <button onClick={()=>{setSize(2050);setEntries(16);}}>Сбросить</button>
     </div>
-    <small>Синяя часть — данные, серая справа — хвост. Шкала от 0 до {rows()[1].total} КиБ общая для обеих полос.</small>
+    <small>Слева показаны данные. Серая часть справа — неиспользованный хвост. Шкала от 0 до {rows()[1].total} КиБ общая для обеих полос.</small>
     <output><For each={rows()} keyed={false}>{row=><div>
       <strong>Страница {row().pageKiB} КиБ</strong>
       <svg viewBox="0 0 240 12" aria-hidden="true">
         <rect x="0" y="0" width={width(row().total)} height="12" fill="var(--muted)"/>
-        <rect x="0" y="0" width={width(size())} height="12" fill="var(--blue)"/>
+        <rect x="0" y="0" width={width(size())} height="12" fill="var(--accent)"/>
       </svg>
       Выделено · {row().total} КиБ<br/>Хвост · {row().tail} КиБ<br/>
       Охват TLB · {row().reach} КиБ<br/>Переводов · {row().pages}<br/>

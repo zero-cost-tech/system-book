@@ -7,8 +7,9 @@ const book = await readBook();
 ---
 <Book title="Мой прогресс">
   <div class="column">
+    <p class="label">Личный раздел</p>
     <h1>Мой прогресс</h1>
-    <p>Ответы, заметки и закладки хранятся в этом браузере для этого адреса. Перед очисткой сайта или выходом из приватного режима скачайте копию в разделе «Перенос данных».</p>
+    <p>Браузер хранит ваши ответы, заметки и закладки только для этого сайта. Перед очисткой данных или закрытием приватного окна скачайте копию в разделе «Перенос данных».</p>
     <noscript>Чтобы прочитать данные браузера, включите JavaScript.</noscript>
     <Progress client:load exams={exams.map(({id})=>({id,title:book.find(l=>l.moduleId===id)!.moduleTitle}))} lessons={book.map(({id,title,moduleTitle,version,tasks}) => ({id,title,moduleTitle, version, tasks:tasks.map(t => ({id:t.id,version:t.version}))}))} />
   </div>

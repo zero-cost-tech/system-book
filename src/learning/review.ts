@@ -44,6 +44,6 @@ export interface Edition {
 }
 
 export function currentAttempts(history: Attempt[], edition: Edition) {
-  return history.filter(item => item.lessonVersion === edition.version && item.evaluator === 1 &&
+  return history.filter(item => item.lessonVersion === edition.version && (item.evaluator === 1 || item.evaluator === 2) &&
     edition.tasks.some(task => task.id === item.task && task.version === item.version));
 }

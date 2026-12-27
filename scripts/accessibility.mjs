@@ -7,15 +7,18 @@ const routes = process.argv.includes('--all')
   : ['/','/lessons/m01/bits/','/lessons/m01/formats/','/lessons/m05/address/',
     '/lessons/m06/search/','/lessons/m09/scheduler/','/lessons/m27/memory-project/',
     '/lessons/m27/defense/','/exams/m27/','/glossary/','/progress/'];
+routes.push('/missing-page/');
 assert(process.env.AXE_PATH, 'Set AXE_PATH to the local axe.min.js');
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 let failures = 0;
 try {
   await Promise.all(['light','dark'].map(async colorScheme => {
     const page = await browser.newPage({baseURL:'http://127.0.0.1:4330',colorScheme});
+    await page.addInitScript(theme => localStorage.setItem('book-theme', theme), colorScheme);
     for (const path of routes) {
       const response = await page.goto(path);
-      assert(response.ok(),path);
+      assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme,path);
+      assert.equal(response.status(),path === '/missing-page/' ? 404 : 200,path);
       for (const lab of await page.locator('.lab').all()) {
         await lab.scrollIntoViewIfNeeded();
         await lab.locator('button:enabled,input:enabled,select:enabled').first().waitFor();

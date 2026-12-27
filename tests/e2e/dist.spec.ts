@@ -31,6 +31,9 @@ test('все прямые адреса, якоря, локальные ресу�
     paths.clear();
     await page.goto(route,{waitUntil:"networkidle"});
     await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page).toHaveTitle(/ · System Book$/);
+    await expect(page.locator('.brand')).toHaveText('System book');
+    await expect(page.locator('footer a').first()).toHaveText('System Book');
     const ids = await page.locator('[id]').evaluateAll(nodes=>nodes.map(el=>el.id));
     expect(new Set(ids).size,route).toBe(ids.length);
     anchors.set(route,ids);
@@ -58,8 +61,11 @@ for (const route of routes) {
     await page.goto(route);
     for (const width of [320,1440]) {
       await page.setViewportSize({width,height:900});
-      await page.emulateMedia({colorScheme:width===320?'light':'dark', reducedMotion:'reduce'});
+      const theme = width===320?'light':'dark';
+      await page.emulateMedia({colorScheme:theme, reducedMotion:'reduce'});
+      await page.evaluate(value=>localStorage.setItem('book-theme', value),theme);
       await page.reload();
+      await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
       const visual = page.locator('article .lab, article figure, article table').first();
       await visual.scrollIntoViewIfNeeded();
       const lab = page.locator('article .lab').first();

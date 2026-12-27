@@ -4,7 +4,7 @@ minutes: 25
 summary: Опубликуйте новую таблицу маршрутов, определите круг читателей, которых должен дождаться писатель, и сравните три способа вернуть память старой версии.
 term: Период ожидания RCU
 english: RCU grace period
-definition: Интервал, к концу которого гарантированно завершены все относящиеся к нему участки чтения, уже начатые к началу ожидания.
+definition: Интервал, за который должны закончиться все участки чтения RCU, выполнявшиеся в момент начала ожидания. Новые читатели могут продолжать работу.
 sources:
   - title: Linux 6.12, What is RCU? · rcu_read_lock, rcu_read_unlock, synchronize_rcu, rcu_assign_pointer, rcu_dereference и call_rcu
     url: https://docs.kernel.org/6.12/RCU/whatisRCU.html

@@ -1,59 +1,64 @@
 ---
-const pins = Array.from({length: 17}, (_, i) => (i - 8) * 13);
+import ByteBoard from './ByteBoard';
 ---
-<svg class="chip" viewBox="0 0 620 440" fill="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="top" x1="0" x2="1" y1="0" y2="1">
-      <stop stop-color="#519bff"/><stop offset=".52" stop-color="#295bf4"/><stop offset="1" stop-color="#1333ae"/>
-    </linearGradient>
-    <linearGradient id="edge">
-      <stop stop-color="#0e2598"/><stop offset=".52" stop-color="#2639b8"/><stop offset="1" stop-color="#111d75"/>
-    </linearGradient>
-    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".23"/></pattern>
-    <radialGradient id="fade"><stop offset=".4" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-    <mask id="field"><rect width="620" height="440" fill="url(#fade)"/></mask>
-    <g id="traces" stroke="currentColor" stroke-width="1.6">
-      {pins.map((x, i) => {
-        const elbow = 164 + Math.abs(8-i)*6;
-        const endX = x * 1.53;
-        const endY = 247 + ((i*17)%5)*18;
-        return <g opacity={i%4 === 1 ? '.95' : '.46'}>
-          <path d={`M${x} 117 V${elbow} l${endX-x} ${Math.abs(endX-x)} V${endY}`} />
-          <circle cx={endX} cy={endY} r={i%3 ? 3 : 5} fill="var(--paper)" stroke-width="2.5" />
-          <rect x={x-3.5} y="125" width="7" height="20" rx="2" fill="#6990ff" stroke="none"/>
-        </g>
-      })}
+<div class="chip">
+  <svg class="traces" viewBox="-6 -6 792 512" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <g id="leads" stroke="currentColor" stroke-width="1.5">
+      {Array.from({ length: 7 }, (_, i) =>
+        <g transform={`translate(${i * 15} ${i * 17})`}>
+          <path d="M170 125H82L27 70H0" />
+          <circle cy="70" r="4" fill="var(--paper)" />
+        </g>)}
+      <path d="M309 170V53L263 7H180M325 170V45L292 12M341 170V23" />
+      <circle cx="180" cy="7" r="4"/><circle cx="341" cy="23" r="4"/>
     </g>
-  </defs>
-  <g mask="url(#field)">
-    <rect width="620" height="440" fill="url(#dots)" />
-    <g transform="matrix(.86 .47 -.86 .47 310 266)">
-      {[0,90,180,270].map(angle => <use href="#traces" transform={`rotate(${angle})`} />)}
-    </g>
-  </g>
-  <path d="m75 238 235 129 235-129v24L310 391 75 262Z" fill="url(#edge)" />
-  <path d="m75 238 235-129 235 129-235 129Z" fill="#4971f8" stroke="#799aff" stroke-width="2"/>
-  {pins.map(x => <g stroke="#b3d4ff" stroke-width="5">
-    <path d={`M${193+x} ${306+x*.549}v13l-12 7`} />
-    <path d={`M${427-x} ${306+x*.549}v13l12 7`} />
-  </g>)}
-  <path d="m108 222 202 111 202-111v13L310 346 108 235Z" fill="#192c9c"/>
-  <path d="m108 222 202-111 202 111-202 111Z" fill="#92bbff" stroke="#d3eaff" stroke-width="2"/>
-  <path d="m148 186 162 89 162-89v32L310 307 148 218Z" fill="url(#edge)"/>
-  <path d="m148 186 162-89 162 89-162 89Z" fill="#304aca" stroke="#85a6ff" stroke-width="2"/>
-  <g stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5">
-    <path d="M148 110v76M472 110v76M310 199v76"/>
-  </g>
-  <path d="m148 105 162 89 162-89v15L310 209 148 120Z" fill="url(#edge)"/>
-  <g transform="matrix(.9 .494 -.9 .494 310 105)">
-    <rect x="-90" y="-90" width="180" height="180" rx="4" fill="url(#top)" stroke="#97caff" stroke-width="2"/>
-    <rect x="-79" y="-79" width="158" height="158" rx="3" stroke="#a9ceff"/>
-    {[0,90,180,270].map(angle =>
-      <g transform={`rotate(${angle})`} stroke="#a3d8ff" stroke-width="1">
-        <rect x="4" y="4" width="44" height="68" rx="2" fill="#09268d" opacity=".5" />
-        <rect x="53" y="4" width="19" height="68" fill="#6ba6ff" opacity=".6" />
-        {Array.from({length:8},(_,i) => <path d={`M9 ${10+i*8}h30m18 0h11`} />)}
-      </g>
-    )}
-  </g>
-</svg>
+    <use href="#leads" transform="translate(780) scale(-1 1)" />
+    <use href="#leads" transform="translate(780 500) scale(-1 -1)" />
+    <use href="#leads" transform="translate(0 500) scale(1 -1)" />
+  </svg>
+  <ByteBoard client:load />
+</div>
+
+<style is:global>
+  .chip { position: relative; isolation: isolate; padding: 3rem 0; width: min(100%, 560px); margin-inline: auto; container-type: inline-size }
+  .traces { position: absolute; width: 100%; height: 100%; left: 0; top: 50%; transform: translateY(-50%); color: var(--detail); opacity: .43; z-index: -1 }
+  .board {
+    --lit: var(--yellow);
+    margin: auto;
+    min-inline-size: 0;
+    width: 88%;
+    padding: 4cqi 5cqi;
+    background: linear-gradient(125deg,#393a3e,#26272a 46%,#202124);
+    border: 1px solid #09090a;
+    border-radius: 5cqi;
+    color: #faf8ef;
+    box-shadow: inset 0 2px 1px #ffffff42, 0 3px #191a1c, 0 6px #08080a, 0 10px 12px #0003, 0 22px 34px -10px #0006;
+  }
+  .board-heading strong { display: flex; align-items: center; gap: .75em; font: bold .85rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase }
+  .board-heading strong::before { content: ''; width: 1.65em; height: 1em; background: repeating-linear-gradient(110deg, transparent 0 .24em, var(--amber) .24em .44em) }
+  .board-heading button { background: transparent; padding: 0 .4em; border-color: transparent; font-size: .9rem; color: #e7e5df }
+  .board-heading button:enabled:hover, .board-heading button:focus-visible { color: white; border-color: var(--lit) }
+  .board button:focus-visible { outline-color: var(--amber) }
+  .board button:disabled { opacity: 1 }
+  .display { display: flex; justify-content: space-between; align-items: center; gap: 5%; margin: 2cqi 0 5cqi; padding: 3cqi 4cqi; border-radius: 2cqi;
+    color: var(--lit); background: linear-gradient(#fedd1612 1px, transparent 1px),linear-gradient(90deg,#fedd1612 1px, transparent 1px), #10100c;
+    background-size: 3cqi 3cqi; box-shadow: 0 1px 1px #ffffff40, inset 0 3px 6px #0009 }
+  .display svg { width: 53%; filter: drop-shadow(0 0 4px #fcbc0366) }
+  .display output { margin: 0; font: 550 17cqi/1.16 var(--mono); letter-spacing: -.08em; text-shadow: 0 0 16px #fcbc033d }
+  .switches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1.4cqi }
+  .switches button { color: #f9f8f2; font: bold clamp(1.05rem,5cqi,1.8rem)/1.1 var(--mono); padding: 0; border: 0; width: 100%; min-height: max(44px,12cqi); border-radius: 1.55cqi; background: linear-gradient(#55565a, #414246);
+    box-shadow: inset 0 1px 1px #ffffff5e, 0 3px #242528, 0 5px 3px #111114; transition: transform var(--motion) }
+  .board .switches button[aria-pressed=true] { background: linear-gradient(#fff183, var(--yellow) 48%, var(--amber)); color: var(--graphite); box-shadow: inset 0 1px white, 0 3px #ad7404, 0 5px 3px #111114 }
+  .switches button:enabled:hover { outline: 2px solid #fff; outline-offset: 1px }
+  .switches button:active { transform: translateY(3px) }
+  .switches span { display: block; text-align: center; margin-top: 2.8cqi; font: max(11px,3cqi)/1.4 var(--mono); color: #e1c689 }
+  .board p, .board noscript { color: #dcdbd5; margin: 3cqi 0 0; font-size: .93rem; line-height: 1.45 }
+  @container (width < 380px) {
+    .board { width: 100%; padding: 3cqi }
+    .board-heading button { font-size: .84rem }
+    .switches { gap: 1cqi }
+    .switches button { font-size: 1.1rem }
+    .board-heading strong { letter-spacing: .04em }
+    .board-heading { gap: 0 }
+  }
+</style>

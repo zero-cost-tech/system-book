@@ -1,4 +1,4 @@
-# AGENTS.md — Systems Engineering Handbook
+# AGENTS.md — System Book
 
 ## 1. Mission and scope
 

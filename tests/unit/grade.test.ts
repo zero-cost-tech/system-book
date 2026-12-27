@@ -1,15 +1,23 @@
 import { expect, test } from 'vitest';
+import { currentAttempts } from '../../src/learning/review';
+import { exams } from '../../src/content/exercises/exam';
 import { tasks } from '../../src/content/exercises/tasks';
 import { grade, problemFor } from '../../src/learning/grade';
 
 test('выбор воспроизводим, помощь меняет свидетельство, ошибку не засчитываем', () => {
-  for (const task of tasks) {
+  for (const task of [...tasks, ...exams.flatMap(exam => exam.integration)]) {
     for (const [seed, problem] of task.variants.entries()) {
       expect(problemFor(task, seed + task.variants.length)).toEqual(problem);
       expect(problemFor(task, seed + 1).question).not.toEqual(problem.question);
       expect(grade(task, seed, ' '+problem.answer, 0).independent).toBe(true);
       expect(grade(task, seed, problem.answer, 4)).toMatchObject({correct:true, independent:false});
-      expect(grade(task, seed, problem.options?.find(s => s !== problem.answer) ?? '?', 0).correct).toBe(false);
+      for (const option of problem.options ?? ['?']) {
+        expect(grade(task, seed, option, 0).correct).toBe(option === problem.answer);
+      }
+      if (!problem.options) {
+        const pasted = problem.answer.replace(/-(?=\d)/g, '−').replaceAll(' ', '\u00a0');
+        expect(grade(task, seed, pasted, 0).independent).toBe(true);
+      }
     }
   }
   expect(() => grade(tasks[0], 0, '  ', 0)).toThrow();
@@ -43,4 +51,17 @@ test('обе стороны перевода совпадают с числов�
       expect(parseInt(bits,2)).toBe(Number(decimal));
     }
   }
+});
+
+test('типографский минус и неразрывные пробелы не меняют числа и разряды', () => {
+  const temperature = tasks.find(t => t.id === 'signed-reading')!;
+  const result = grade(temperature, 0, '−2', 0);
+  expect(result).toMatchObject({answer:'−2', correct:true, evaluator:2});
+  const old = {...result, evaluator:1, correct:false, independent:false, at:1, lessonVersion:1};
+  const history = [old, {...result, at:2, lessonVersion:1}, {...old, evaluator:3}];
+  expect(currentAttempts(history,{version:1,tasks:[temperature]}).map(a => a.correct)).toEqual([false,true]);
+
+  const fields = {...temperature, variants:[{...temperature.variants[0], answer:'00 -2 8'}]};
+  expect(grade(fields,0,'00\u00a0−2\u202f8',0).independent).toBe(true);
+  for (const wrong of ['0 -2 8','00 2 8','00-28','00 –2 8']) expect(grade(fields,0,wrong,0).correct).toBe(false);
 });

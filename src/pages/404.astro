@@ -2,6 +2,10 @@
 import Book from '../layouts/Book.astro';
 ---
 <Book title="Страница не найдена">
-  <h1>Страница не найдена</h1>
-  <a href="/">К оглавлению учебника</a>
+  <div class="column">
+    <p class="label">Ошибка 404</p>
+    <h1>Страница не найдена</h1>
+    <p>Проверьте адрес или найдите тему в <a href="/glossary/">словаре</a>.</p>
+    <a class="primary" href="/#lessons">К оглавлению учебника →</a>
+  </div>
 </Book>

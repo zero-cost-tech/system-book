@@ -5,6 +5,7 @@ const entries = (await readBook()).sort((a,b) => a.term.localeCompare(b.term, 'r
 ---
 <Book title="Словарь и поиск">
   <div class="column">
+    <p class="label">Терминов в учебнике — {entries.length}</p>
     <h1>Словарь и поиск</h1>
     <label class="interactive">Термин, определение или название урока
       <input type="search" class="term-search" maxlength="160" placeholder="Например, бит или bit" />
@@ -20,7 +21,8 @@ const entries = (await readBook()).sort((a,b) => a.term.localeCompare(b.term, 'r
 <script>
   const search = document.querySelector<HTMLInputElement>('.term-search')!;
   const empty = document.querySelector<HTMLElement>('.no-results')!;
-  const normalize = (s:string) => s.toLowerCase().replaceAll('ё','е').trim();
+  const normalize = (s:string) => s.normalize('NFC').toLowerCase().replaceAll('ё','е')
+    .replace(/[‐‑–—−]/g, '-').replace(/[’‘]/g, "'").replace(/\s+/g,' ').trim();
   const items = Array.from(document.querySelectorAll<HTMLElement>('.definition'), el => ({
     el, text: normalize(el.textContent)
   }));

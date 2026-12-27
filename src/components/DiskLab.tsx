@@ -44,7 +44,7 @@ export default function DiskLab(){
       </g>
       <rect x="115" y={headY()-13} width="26" height="26" rx="5"/>
     </svg>
-    <small>Числа — номера блоков. Рамка — головка после шага. Синим отмечен блок текущей операции.</small>
+    <small>Числа — номера блоков. Рамка — головка после шага. Текущий блок выделен на диске и в списке над ним.</small>
     <div class="registers">
       <div><small>Переход</small><b>{current().seek}</b></div>
       <div><small>Ожидание</small><b>{current().wait}</b></div>

@@ -52,7 +52,7 @@ test('ответы к задачам обоих устройств сверен�
     expect(p.answer).toBe(String(flashTrace(n,p.question.includes('все для'),true).at(-1)!.copies));
   }
   for(const p of questions('flash-cost')){
-    const [,slots,count]=p.question.match(/исходно (\d).*Затем (\d)/)!.map(Number);
+    const [,slots,count]=p.question.match(/вне блока — (\d)\. Число новых записей — (\d)/)!.map(Number);
     const last=flashTrace(count,p.question.includes('тем же номером'),slots===8).at(-1)!;
     expect(p.answer).toBe([last.host+last.copies,last.erases].join(' '));
   }

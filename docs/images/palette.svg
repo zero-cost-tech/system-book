@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 354" role="img" aria-labelledby="name description">
+  <title id="name">Палитра System Book</title>
+  <desc id="description">Три графитовых фона. Сигнальный жёлтый для действий, янтарный для наведения и песочный для подписей.</desc>
+  <rect width="900" height="354" rx="18" fill="#101113"/>
+  <g font-family="system-ui,sans-serif" fill="#f4f3ef">
+    <text x="32" y="51" font-size="26" font-weight="700">System Book</text>
+    <text x="868" y="49" font-size="18" text-anchor="end" fill="#b7b7bd">Тёмная тема</text>
+    <g stroke="#48494e">
+      <rect x="32" y="78" width="268" height="112" rx="12" fill="#101113"/>
+      <rect x="316" y="78" width="268" height="112" rx="12" fill="#1a1b1e"/>
+      <rect x="600" y="78" width="268" height="112" rx="12" fill="#232428"/>
+    </g>
+    <rect x="32" y="206" width="268" height="116" rx="12" fill="#fedd16"/>
+    <rect x="316" y="206" width="268" height="116" rx="12" fill="#fcbc03"/>
+    <rect x="600" y="206" width="268" height="116" rx="12" fill="#e1c689"/>
+    <g font-size="19">
+      <text x="52" y="117">Страница</text><text x="336" y="117">Карточка</text><text x="620" y="117">Панель симуляции</text>
+      <g fill="#111214">
+        <text x="52" y="247">Действие</text><text x="336" y="247">Наведение и фокус</text><text x="620" y="247">Ссылки и подписи</text>
+      </g>
+    </g>
+    <g font-family="monospace" font-size="24" font-weight="bold">
+      <text x="52" y="166">#101113</text><text x="336" y="166">#1A1B1E</text><text x="620" y="166">#232428</text>
+      <g fill="#111214">
+        <text x="52" y="296">#FEDD16</text><text x="336" y="296">#FCBC03</text><text x="620" y="296">#E1C689</text>
+      </g>
+    </g>
+  </g>
+</svg>

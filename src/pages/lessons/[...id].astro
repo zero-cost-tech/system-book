@@ -25,19 +25,20 @@ const { Content, headings } = await render(lesson.entry);
   <div class="reading">
     <nav class="rail" aria-label="Модуль">
       <a href="/#lessons">← Все модули</a>
-      <h2>{lesson.moduleTitle}</h2>
+      <h2><span class="label">Модуль {lesson.moduleId.slice(1)}</span>{lesson.moduleTitle}</h2>
       {section.map(item => <a href={`/lessons/${item.id}/`} aria-current={lesson.id === item.id ? 'page' : undefined}>{item.title}</a>)}
     </nav>
     <article>
-      <p class="label">Урок {String(index + 1).padStart(2, '0')} · {lesson.minutes} мин</p>
+      <p class="label lesson-index">Урок {String(index + 1).padStart(2, '0')} · {lesson.minutes} мин</p>
       <h1>{lesson.title}</h1>
-      <p class="goal">Цель урока — {lesson.outcome[0].toLowerCase() + lesson.outcome.slice(1)}.</p>
+      <p class="goal"><strong>Цель урока</strong> {lesson.outcome}.</p>
       <LessonTools id={lesson.id} client:load />
       <details class="mobile-toc">
         <summary>В этом уроке</summary>
         {headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
         <a href="#practice">Проверьте себя</a>
         <a href="#sources">Источники</a>
+        <a href={`/#${lesson.moduleId}`}>К программе модуля {lesson.moduleId.slice(1)} →</a>
       </details>
       <noscript><p>JavaScript отключён. Модели показаны в начальном состоянии. Примеры и разборы доступны ниже.</p></noscript>
       <Content />

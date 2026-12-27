@@ -1,21 +1,25 @@
 ---
 import '../styles/book.css';
 interface Props { title: string }
+const { pathname } = Astro.url;
+const links = [
+  { href: '/#lessons', label: 'Учебник', icon: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14' },
+  { href: '/glossary/', label: 'Словарь и поиск', icon: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6' },
+  { href: '/progress/', label: 'Прогресс', icon: 'M4 20v-6m7 6V4m7 16V9' },
+];
 ---
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/mark.svg" />
-    <title>{Astro.props.title} · Системная инженерия</title>
+    <meta name="application-name" content="System Book" />
+    <meta property="og:site_name" content="System Book" />
+    <title>{Astro.props.title} · System Book</title>
     <script is:inline>
-      const root = document.documentElement;
-      const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-      root.dataset.theme = dark ? 'dark' : 'light';
       try {
-        const saved = localStorage.getItem('book-theme');
-        if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
+        if (localStorage.getItem('book-theme') === 'light') document.documentElement.dataset.theme = 'light';
       } catch {}
     </script>
     <noscript><style>
@@ -26,24 +30,37 @@ interface Props { title: string }
   <body>
     <a class="skip" href="#main">К содержанию</a>
     <header class="mast"><div class="wrap row">
-      <a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="" />Системная инженерия</a>
+      <a class="brand" href="/" lang="en"><img src="/mark.svg" width="36" height="36" alt="" />System book</a>
       <nav class="row" aria-label="Основное меню">
-        <a href="/#lessons">Учебник</a>
-        <a href="/glossary/">Словарь и поиск</a>
-        <a href="/progress/">Прогресс</a>
-        <button class="theme" aria-label="Тёмная тема" aria-pressed="false">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z" />
-          </svg>
-        </button>
+        {links.map(({href, label, icon}) =>
+          <a href={href} aria-current={pathname === href ? 'page' :
+            href === '/#lessons' && (pathname === '/' || /^\/(lessons|exams)\//.test(pathname)) ? 'true' : undefined}>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={icon} />
+            </svg>
+            {label}
+          </a>)}
       </nav>
+      <button class="theme" aria-label="Тёмная тема" aria-pressed="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <g class="sun">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </g>
+          <path class="moon" d="M20.5 14.5A9 9 0 0 1 9.5 3.4a9 9 0 1 0 11 11.1Z" />
+        </svg>
+      </button>
     </div></header>
     <main class="wrap" id="main" tabindex="-1"><slot /></main>
-    <footer class="wrap row"><a href="/">Системная инженерия</a><a href="#main">Наверх ↑</a></footer>
+    <footer class="wrap row"><a href="/" lang="en">System Book</a><a href="#main">Наверх ↑</a></footer>
     <script>
       const theme = document.querySelector<HTMLButtonElement>('.theme')!;
       const page = document.documentElement;
-      const sync = () => theme.setAttribute('aria-pressed', String(page.dataset.theme === 'dark'));
+      const sync = () => {
+        const dark = page.dataset.theme === 'dark';
+        theme.setAttribute('aria-pressed', String(dark));
+        theme.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+      };
       sync();
       theme.addEventListener('click', () => {
         page.dataset.theme = page.dataset.theme === 'dark' ? 'light' : 'dark';

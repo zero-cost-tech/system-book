@@ -4,7 +4,7 @@ minutes: 15
 summary: Устраните чтение старого значения и проверьте, где ожидание можно заменить пересылкой.
 term: Конфликт по данным
 english: Data hazard
-definition: Ситуация, когда перекрытие команд угрожает правильности из-за времени готовности или использования данных.
+definition: Ситуация в конвейере, когда из-за одновременного выполнения частей нескольких команд можно получить неверные данные. Например, вторая команда читает регистр до того, как первая успела его обновить.
 sources:
   - title: Computation Structures, лекция 15, Pipelining the Beta · Data hazards, stall и bypass
     url: https://computationstructures.org/lectures/pbeta/pbeta.html

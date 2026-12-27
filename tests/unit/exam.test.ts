@@ -331,7 +331,7 @@ test('экзамен M20, предсказание определяет врем
   expect(exam).toMatchObject({prior:3,extra:1,lab:'m20/numa'});
   expect(exam.items).toHaveLength(11);
   for(const p of plan.integration[0].variants){
-    const bits=p.question.match(/исходами ([01]{3})/)![1],io=Number(p.question.match(/заявкой (\d+) тактов/)![1]);
+    const bits=p.question.match(/исходами ([01]{3})/)![1],io=Number(p.question.match(/Время обслуживания в тактах — (\d+)/)![1]);
     const cpu=branchTrace(bits,true,1).at(-1)!.ticks;
     expect(p.answer).toBe(cpu+' '+servicePlan(cpu,io,5).end);
   }

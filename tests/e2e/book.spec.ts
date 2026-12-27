@@ -24,6 +24,8 @@ test('гидратация и клавиатура на прямом входе'
 test('без JavaScript видны теория, разобранная трасса и источники', async ({browser}) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('color-scheme','dark');
+  await expect(page.locator('.brand')).toHaveText('System book');
   await page.getByRole('link', {name:'Биты и двоичные коды'}).click();
   await expect(page).toHaveURL(bits);
   await expect(page.getByRole('cell', {name:'Отменён'})).toBeVisible();
@@ -41,10 +43,18 @@ for (const width of [320,390,768,1440]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.screenshot({path:info.outputPath(name+'.png')});
     };
+    const theme = page.getByRole('button',{name:'Тёмная тема'});
+    await expect(theme).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('html')).toHaveCSS('color-scheme','dark');
     await snapshot('home');
+    await theme.click();
+    await expect(theme).toHaveAttribute('aria-pressed','false');
+    await expect(page.locator('html')).toHaveCSS('color-scheme','light');
+    await snapshot('home-light');
     await page.getByRole('link',{name:/Начать с первого/}).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme','light');
     await snapshot('lesson');
-    await page.getByRole('button',{name:'Тёмная тема'}).click();
+    await theme.click();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
     await page.locator('.lab').scrollIntoViewIfNeeded();
@@ -423,8 +433,8 @@ test('четыре работы, общие и отдельные пути пе�
   await expect(lab.locator('output')).toContainText('Такт 8');
   await expect(lab.locator('tbody tr').nth(2).locator('td')).toHaveText(['З','+','…','…']);
   const current = lab.locator('tr[aria-current=step]');
-  await expect(current.locator('th')).toHaveCSS('background-color','rgb(32, 79, 218)');
-  await expect(current.locator('th')).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(current.locator('th')).toHaveCSS('background-color','rgb(254, 221, 22)');
+  await expect(current.locator('th')).toHaveCSS('color','rgb(17, 18, 20)');
   await page.screenshot({path:info.outputPath('shared-bus.png')});
   await lab.getByText('Общая шина',{exact:true}).click();
   await scrub.press('End');
@@ -3023,4 +3033,63 @@ test('единый срок запроса различает ACK, обрабо�
   await lab.getByText('Сбросить').click();
   await expect(deadline).toHaveValue('40');
   await expect(lab).toContainText('Итог клиента · ожидание');
+});
+
+test('на узких экранах все номера модулей остаются двузначными в одну строку', async ({page}) => {
+  await page.goto('/');
+  const numbers = page.locator('.module summary .label');
+  await expect(numbers).toHaveCount(27);
+  for (const width of [280, 300, 320, 329]) {
+    await page.setViewportSize({width, height: 800});
+    const broken = await numbers.evaluateAll(nodes => nodes.filter((node, i) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = node.getBoundingClientRect();
+      return node.textContent !== String(i+1).padStart(2,'0') ||
+        range.getClientRects().length !== 1 || box.left < 0 || box.right > innerWidth ||
+        box.right > node.nextElementSibling!.getBoundingClientRect().left;
+    }).map(node => node.textContent));
+    expect(broken, String(width)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('байт на обложке меняется с клавиатуры и не записывает попыток', async ({page}) => {
+  await page.goto('/');
+  const board = page.getByRole('group',{name:'Симуляция одного байта'});
+  const first = board.getByRole('button',{name:/Бит с весом 128/});
+  await expect(first).toBeEnabled();
+  await expect(board.locator('output')).toHaveText('165');
+  await first.hover();
+  await expect(first).toHaveCSS('color','rgb(17, 18, 20)');
+  await first.focus();
+  await page.keyboard.press('Space');
+  await expect(first).toHaveAttribute('aria-pressed','false');
+  await expect(board.locator('output')).toHaveText('37');
+  await expect(board.locator('path')).toHaveAttribute('d',/^M0 51h30/);
+  await board.getByText('Сбросить').click();
+  await expect(board.locator('output')).toHaveText('165');
+  await page.goto('/progress/');
+  await expect(page.locator('.record').first()).toContainText('Не начато');
+});
+
+test('в словаре работают разные дефисы, апострофы и обе записи буквы ё', async ({page}) => {
+  await page.goto('/glossary/');
+  const search = page.getByRole('searchbox');
+  for (const [text, id] of [['UTF‑8','utf8'],["two's complement",'signed'],['сче\u0308тчик команд','cycle']]) {
+    await search.fill(text);
+    await expect(page.locator('#'+id)).toBeVisible();
+  }
+});
+
+test('минус из текста урока принимается и сохраняется в истории ответа', async ({page}) => {
+  await page.goto('/lessons/m01/signed/#practice');
+  const practice = page.locator('.exercise').first();
+  await practice.getByRole('textbox').fill('−2');
+  await practice.getByRole('button',{name:'Проверить',exact:true}).click();
+  await expect(practice).toContainText('Верно, самостоятельно');
+  await page.goto('/progress/');
+  const record = page.locator('.record').filter({has:page.locator('a[href="/lessons/m01/signed/"]')});
+  await record.locator('summary').click();
+  await expect(record).toContainText('Ответ — −2. Верно');
 });

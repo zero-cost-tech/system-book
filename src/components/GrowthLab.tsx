@@ -21,7 +21,7 @@ export default function GrowthLab() {
       <div class="growth-row">
         <b>{captions[key]}</b>
         <svg viewBox="0 0 200 18" aria-hidden="true">
-          <rect x="0" y="0" height="7" width={200*before()[key]/after()[key]} rx="2" fill="var(--blue)"/>
+          <rect x="0" y="0" height="7" width={200*before()[key]/after()[key]} rx="2" fill="var(--accent)"/>
           <rect x="0" y="11" height="7" width="200" rx="2" fill="var(--muted)"/>
         </svg>
         <code>{before()[key]} → {after()[key]}</code>

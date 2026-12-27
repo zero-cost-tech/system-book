@@ -28,7 +28,7 @@ export default function ProfileLab(){
         <small>{i}</small><code>{path()}</code>
       </span>
     }</For></div>
-    <p>Пламенный график · {n()} из {data().ticks.length} тактов</p>
+    <p>График пламени · {n()} из {data().ticks.length} тактов</p>
     <div class="flame"><For each={data().bars} keyed={false}>{bar=>
       <span hidden={!bar().total} aria-current={bar().path===choice()?'true':undefined}
         aria-label={bar().path+' · '+bar().total} role="img"

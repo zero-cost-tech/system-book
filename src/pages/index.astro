@@ -8,23 +8,30 @@ const groups = Map.groupBy(book, lesson => lesson.moduleId);
 ---
 <Book title="Учебник">
   <section class="hero">
-    <div>
+    <div class="intro">
       <p class="label">Интерактивный учебник</p>
       <h1>От бита<br/><em>до системы</em></h1>
-      <p>Разберите компьютер по шагам. Меняйте данные в симуляциях, предсказывайте результат и проверяйте свои решения.</p>
-      <a class="primary" href={`/lessons/${book[0].id}/`}>Начать с первого урока <span aria-hidden="true">→</span></a>
+      <p>Проследите путь данных от регистра процессора до сетевого пакета. Меняйте условия и проверяйте свои прогнозы.</p>
+      <div class="hero-actions">
+        <a class="primary" href={`/lessons/${book[0].id}/`}>Начать с первого урока <span aria-hidden="true">→</span></a>
+        <a href="#lessons">К программе ↓</a>
+      </div>
     </div>
     <Chip />
   </section>
   <section id="lessons">
     <h2>Программа учебника</h2>
-    <p>В учебнике {book.length} уроков. Идите по порядку или откройте нужную тему для повторения.</p>
-    {Array.from(groups, ([id, lessons], i) => <details class="module" open={i===0}>
-      <summary><span class="label">{id.slice(1)}</span>{lessons[0].moduleTitle}</summary>
+    <p>Модулей — {groups.size} · Уроков — {book.length} · Экзаменов — {exams.length}</p>
+    {Array.from(groups, ([id, lessons], i) => <details id={id} class="module" open={i===0}>
+      <summary>
+        <span class="label">{id.slice(1)}</span>
+        <span>{lessons[0].moduleTitle}</span>
+        <small>Уроков — {lessons.length}</small>
+      </summary>
       {lessons.map(lesson => <a class="lesson-link" href={`/lessons/${lesson.id}/`}>
         <strong>{lesson.title}</strong><span>{lesson.summary}</span><small>{lesson.minutes} мин</small>
       </a>)}
-    {exams.some(exam=>exam.id===id) && <a class="exam-link" href={`/exams/${id}/`}>Экзамен по модулю →</a>}
+      {exams.some(exam=>exam.id===id) && <a class="exam-link" href={`/exams/${id}/`}>Экзамен по модулю →</a>}
     </details>)}
   </section>
 </Book>

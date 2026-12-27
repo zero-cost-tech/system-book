@@ -97,6 +97,8 @@ test('самостоятельная пара и повторение через
   await expect(page.getByText(/Освоено · Попыток — 3/)).toBeVisible();
   await page.goto(progress);
   await expect(page.locator('.record').first()).toContainText('Освоено');
+  await expect(page.getByRole('progressbar',{name:'Завершено уроков'})).toHaveJSProperty('value',1);
+  await expect(page.locator('.map-index a').first()).toHaveAccessibleName(/Завершено 1 из 15/);
 });
 
 test('серия изменений заметки сохраняется без потери последнего ввода',async ({page}) => {
@@ -130,7 +132,7 @@ for (const {lessonId,title,first,recall} of [
   {lessonId:'m18/packet-path',title:'Путь запроса и тайм-ауты',first:['1454 1458 нет','да нет нет'],recall:'да да нет'},
   {lessonId:'m19/backpressure',title:'Обратное давление',first:['3 3','1 5'],recall:'3 2'},
   {lessonId:'m20/numa',title:'NUMA и конкуренция ядер',first:['8 4','7 8'],recall:'0 8'},
-  {lessonId:'m21/profile',title:'perf и пламенные графики',first:['8 4','14 22'],recall:'10 16'},
+  {lessonId:'m21/profile',title:'Профилирование в perf и графики пламени',first:['8 4','14 22'],recall:'10 16'},
   {lessonId:'m22/mitigations',title:'ASLR, DEP и песочницы',first:['35 35','нет да да'],recall:'нет да нет'},
   {lessonId:'m23/injection',title:'Внедрение отказов',first:['2 4','4 1'],recall:'4 0'},
   {lessonId:'m24/rcu',title:'RCU и отложенное освобождение',first:['2 8','A 8'],recall:'B 8'},

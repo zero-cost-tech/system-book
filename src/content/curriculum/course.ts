@@ -210,7 +210,7 @@ export const modules: Module[] = [
     ['sanitizers','Санитайзеры','Отличить место обнаружения от причины ошибки',['reproduce'],['memory-errors','races','hb']],
     ['telemetry','Журналы, метрики и трассы','Выбрать наблюдение для проверки гипотезы',['reproduce'],['percentile']],
     ['tracing','strace и eBPF','Сопоставить события ядра с запросом приложения',['telemetry'],['syscall','pollers','nonblocking']],
-    ['profile','perf и пламенные графики','Прочитать долю выборок и проверить гипотезу о стоимости',['telemetry'],['locality','bottleneck','simd','branch-cost','core']],
+    ['profile','Профилирование в perf и графики пламени','Прочитать долю выборок и проверить гипотезу о стоимости',['telemetry'],['locality','bottleneck','simd','branch-cost','core']],
   ]},
   { id: 'm22', title: 'Безопасность и изоляция', units: [
     ['threats','Модель угроз','Провести границы доверия и назвать защищаемые ресурсы',['process'],['tls','backpressure']],

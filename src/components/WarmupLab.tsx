@@ -28,7 +28,7 @@ export default function WarmupLab() {
     <b>С JIT · {bill().total}</b>
     <svg viewBox="0 0 160 10" aria-hidden="true">
       <rect width={bill().interpreted} height="10" fill="var(--muted)"/>
-      <rect x={bill().interpreted} width={bill().compilation} height="10" fill="var(--blue)"/>
+      <rect x={bill().interpreted} width={bill().compilation} height="10" fill="var(--accent)"/>
       <rect x={bill().interpreted+bill().compilation} width={bill().native} height="10" fill="var(--ink)"/>
     </svg>
     <small>Слева направо · интерпретация {bill().interpreted}, перевод {bill().compilation}, готовый код {bill().native}.</small>

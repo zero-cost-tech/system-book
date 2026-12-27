@@ -36,14 +36,21 @@ export default function Progress(props:{lessons:Lesson[]; exams:{id:string;title
     });
   });
   const groups = createMemo(() => Array.from(Map.groupBy(map(),item => item.moduleTitle)));
+  const completed = createMemo(() => map().filter(item => item.completed).length);
   const due = createMemo(() => map().filter(item => item.overdue).sort((a,b) => a.due-b.due));
   const recent = createMemo(() => map().filter(l => l.item?.visited)
     .sort((a,b) => (b.item?.visited ?? 0)-(a.item?.visited ?? 0))[0]);
   const next = createMemo(() => due()[0] ?? map().find(item => !item.completed));
   return <Show when={data()?.ready && data()} fallback={<p class="interactive">Загружаем прогресс…</p>}>{state => <>
     <Show when={state().warning}><p role="alert">{state().warning}</p></Show>
-    <p>Завершено уроков — {map().filter(item => item.completed).length} из {map().length} доступных.
-      Освоено — {map().filter(item => item.status === 'Освоено').length}. К повторению — {due().length}.</p>
+    <div class="summary-stats">
+      <dl>
+        <div><dt>Завершено</dt><dd>{completed()} <small>из {map().length}</small></dd></div>
+        <div><dt>Освоено</dt><dd>{map().filter(item => item.status === 'Освоено').length}</dd></div>
+        <div><dt>К повторению</dt><dd>{due().length}</dd></div>
+      </dl>
+      <progress aria-label="Завершено уроков" value={completed()} max={map().length} />
+    </div>
     <Show when={next()}>{lesson =>
       <a class="primary" href={`/lessons/${lesson().id}/${lesson().overdue ? '#practice' : ''}`}>
         {lesson().overdue ? 'Повторить' : 'Изучить'} · {lesson().title}
@@ -79,9 +86,21 @@ export default function Progress(props:{lessons:Lesson[]; exams:{id:string;title
       </section>;
     }}</For>
     <h2 id="map">Карта знаний</h2>
+    <p>Выберите номер модуля. Полоска под номером показывает долю завершённых уроков.</p>
+    <nav class="map-index" aria-label="Модули на карте знаний">
+      <For each={groups()}>{([title,items]) => {
+        const id = items[0].id.split('/')[0];
+        const count = items.filter(item => item.completed).length;
+        const description = `Модуль ${id.slice(1)} · ${title} · Завершено ${count} из ${items.length}`;
+        return <a href={'#'+id} aria-label={description} title={description}>
+          {id.slice(1)}
+          <progress aria-hidden="true" value={count} max={items.length} />
+        </a>;
+      }}</For>
+    </nav>
     <For each={groups()}>{([title,items]) =>
       <section>
-        <h3>{title} · {items.filter(l => l.completed).length} из {items.length}</h3>
+        <h3 id={items[0].id.split('/')[0]}>{title} · {items.filter(l => l.completed).length} из {items.length}</h3>
         <For each={items}>{lesson =>
           <div class="record">
             <div class="row"><a href={`/lessons/${lesson.id}/`}>{lesson.title}</a>

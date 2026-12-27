@@ -10,6 +10,10 @@ test('переход к содержанию переносит фокус, те
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
   const theme = page.getByRole('button',{name:'Тёмная тема'});
+  await expect(theme).toHaveAttribute('aria-pressed','true');
+  await theme.tap();
+  await expect(theme).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await theme.tap();
   await expect(theme).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
@@ -52,4 +56,16 @@ test('навигация по прогрессу ведёт к экзамена�
     await expect(page.locator('#'+id)).toBeInViewport();
     await expect(page.locator('#'+id)).toHaveText(await link.innerText());
   }
+});
+
+test('номера на карте показывают завершение и ведут к выбранному модулю', async ({page}) => {
+  await page.goto('/progress/');
+  const index = page.getByRole('navigation',{name:'Модули на карте знаний'});
+  await expect(index.getByRole('link')).toHaveCount(27);
+  const last = index.getByRole('link',{name:/Модуль 27/});
+  await expect(last).toHaveAccessibleName(/Завершено 0 из 4/);
+  await last.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#m27')).toBeInViewport();
+  await expect(page.locator('#m27')).toContainText('Итоговые проекты');
 });

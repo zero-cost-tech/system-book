@@ -4,14 +4,14 @@ minutes: 17
 summary: Разместите три поля общим размером семь байтов и выясните, откуда берутся записи размером восемь и двенадцать байтов.
 term: Заполнение в структуре
 english: Structure padding
-definition: Байты между полями или после последнего поля, которые обеспечивают нужное выравнивание при размещении записи и следующих за ней записей.
+definition: Промежутки между полями или после последнего поля, которые помогают соблюсти выравнивание. Эти байты входят в размер структуры, даже если в них нет данных полей.
 sources:
   - title: Harvard CS 61, 2026, Data representation · Alignment и Collection representation
     url: https://cs61.seas.harvard.edu/site/2026/Datarep/
   - title: The Linux Kernel 6.12, Unaligned Memory Accesses · Code that does not cause unaligned access
     url: https://www.kernel.org/doc/html/v6.12/core-api/unaligned-memory-access.html
   - title: SEI CERT C, DCL39-C · Риск передачи данных из промежутков структуры
-    url: https://wiki.sei.cmu.edu/confluence/spaces/flyingpdf/pdfpageexport.action?pageId=87151978
+    url: https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/declarations-and-initialization-dcl/dcl39-c/
 ---
 import RecordLab from '../../../components/RecordLab.tsx';
 
@@ -53,7 +53,7 @@ import RecordLab from '../../../components/RecordLab.tsx';
 
 После A свободно смещение 1. Для номера нужно кратное четырём, поэтому пропускаем три байта. За B сразу помещается C. Полезные поля закончились перед смещением 10. У следующей записи с таким шагом начало пришлось бы на 10, а поле B — на 14. Оба адреса нарушают требование кратности четырём.
 
-При шаге 12 следующая запись начинается в 12, её поле B — в 16. Для тысячи записей потребуется 12 000 байтов, из которых 5000 приходятся на заполнение.
+При шаге 12 следующая запись начинается в 12, её поле B — в 16. На одну запись приходится 1 + 4 + 2 = 7 байтов полей и 3 + 2 = 5 байтов заполнения. Тысяча записей займёт 12 000 байтов, из них 5 000 уйдут на промежутки.
 
 ## Как вернуть место
 
